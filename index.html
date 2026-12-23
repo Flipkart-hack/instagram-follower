@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Instagram Growth</title>
-  <!-- Google Fonts: Plus Jakarta Sans (Clean Modern Look) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -14,7 +13,6 @@
 </head>
 <body>
 
-  <!-- Mobile App Container -->
   <div class="app-wrapper">
 
     <!-- ==================== AUTH SCREEN (LOGIN / SIGN UP) ==================== -->
@@ -31,14 +29,13 @@
       </div>
 
       <div class="auth-card">
-        <!-- Switch Tabs -->
         <div class="auth-tabs">
           <button id="tab-login" class="auth-tab active" onclick="switchAuthTab('login')">Login</button>
           <button id="tab-signup" class="auth-tab" onclick="switchAuthTab('signup')">Sign Up</button>
         </div>
 
         <!-- Login Form -->
-        <form id="login-form" class="auth-form active" onsubmit="handleAuthDemo(event)">
+        <form id="login-form" class="auth-form active" onsubmit="handleEmailLogin(event)">
           <div class="input-group">
             <i data-lucide="mail" class="input-icon"></i>
             <input type="email" id="login-email" placeholder="Enter Email Address" required>
@@ -53,7 +50,7 @@
             <label class="checkbox-label">
               <input type="checkbox" checked> Remember Me
             </label>
-            <a href="#" class="forgot-link">Forgot Password?</a>
+            <a href="#" class="forgot-link" onclick="handleForgotPassword(event)">Forgot Password?</a>
           </div>
 
           <button type="submit" class="btn-gradient">
@@ -62,7 +59,7 @@
         </form>
 
         <!-- Sign Up Form -->
-        <form id="signup-form" class="auth-form" onsubmit="handleAuthDemo(event)">
+        <form id="signup-form" class="auth-form" onsubmit="handleEmailSignup(event)">
           <div class="input-group">
             <i data-lucide="user" class="input-icon"></i>
             <input type="text" id="signup-name" placeholder="Full Name" required>
@@ -88,10 +85,7 @@
           </button>
         </form>
 
-        <!-- Divider -->
-        <div class="divider">
-          <span>or continue with</span>
-        </div>
+        <div class="divider"><span>or continue with</span></div>
 
         <!-- Only Google Login Button -->
         <button class="btn-google" onclick="handleGoogleLogin()">
@@ -110,10 +104,11 @@
       </div>
     </section>
 
-    <!-- ==================== MAIN APP SCREENS (STEP 3 & 4 MEIN BHARENGE) ==================== -->
+    <!-- ==================== MAIN APP ==================== -->
     <main id="main-app" class="hidden">
-      <!-- Placeholder Header -->
-      <header class="top-bar">
+
+      <!-- Top Header -->
+      <header class="top-bar" id="main-header">
         <div class="top-brand">
           <div class="logo-mini">
             <i data-lucide="trending-up" class="icon-white-sm"></i>
@@ -121,40 +116,308 @@
           <span class="top-brand-text">Instagram <span>Growth</span></span>
         </div>
         <div class="top-actions">
-          <button class="icon-btn"><i data-lucide="bell"></i></button>
-          <div class="avatar-circle">A</div>
+          <button class="icon-btn" onclick="showToast('No new notifications')"><i data-lucide="bell"></i></button>
+          <div class="avatar-circle" id="header-avatar">U</div>
         </div>
       </header>
 
-      <!-- Tab Content Views -->
+      <!-- ========== HOME VIEW ========== -->
       <div id="view-home" class="tab-view active">
-        <div class="placeholder-card">
-          <i data-lucide="sparkles" class="icon-purple-lg"></i>
-          <h3>Home Dashboard</h3>
-          <p>Step 3 mein yahan exact Hero Banner, Trust Badges, Wallet Card aur Our Services Grid aayega.</p>
+        <!-- Hero Banner -->
+        <div class="hero-banner">
+          <div class="hero-text">
+            <h2>Grow Your<br>Instagram Faster!</h2>
+            <p>Get Real & Active Followers, Likes and Comments at just ₹0!</p>
+            <button class="btn-white-pill" onclick="openService('followers')">
+              Start Now <i data-lucide="arrow-right"></i>
+            </button>
+          </div>
+          <div class="hero-icon-art">
+            <i data-lucide="instagram" class="hero-insta-icon"></i>
+            <i data-lucide="crown" class="hero-crown-icon"></i>
+          </div>
+        </div>
+
+        <!-- Wallet Quick Strip -->
+        <div class="wallet-strip">
+          <div class="wallet-strip-left">
+            <div class="wallet-icon-box"><i data-lucide="wallet"></i></div>
+            <div>
+              <span class="wallet-label">Your Wallet Balance</span>
+              <h3 class="wallet-amt">₹0</h3>
+            </div>
+          </div>
+          <button class="btn-purple-sm" onclick="switchNav('wallet', document.querySelectorAll('.nav-item')[2])">Add Money</button>
+        </div>
+
+        <!-- Trust Badges -->
+        <div class="trust-row">
+          <div class="trust-item">
+            <i data-lucide="users"></i>
+            <strong>2.5M+</strong>
+            <span>Happy Users</span>
+          </div>
+          <div class="trust-item">
+            <i data-lucide="shield-check"></i>
+            <strong>100%</strong>
+            <span>Safe & Secure</span>
+          </div>
+          <div class="trust-item">
+            <i data-lucide="zap"></i>
+            <strong>Instant</strong>
+            <span>Delivery</span>
+          </div>
+          <div class="trust-item">
+            <i data-lucide="star"></i>
+            <strong>4.9/5</strong>
+            <span>User Rating</span>
+          </div>
+        </div>
+
+        <!-- Services Section -->
+        <div class="section-head">
+          <h3>Our Services</h3>
+          <span class="view-all-link" onclick="openService('followers')">View All <i data-lucide="arrow-right"></i></span>
+        </div>
+
+        <div class="services-grid">
+          <div class="service-card" onclick="openService('followers')">
+            <div class="svc-icon bg-purple-soft"><i data-lucide="users"></i></div>
+            <h4>Followers</h4>
+            <span class="svc-price">₹0</span>
+            <button class="btn-svc">Get Now <i data-lucide="arrow-right"></i></button>
+          </div>
+
+          <div class="service-card" onclick="openService('likes')">
+            <div class="svc-icon bg-pink-soft"><i data-lucide="heart"></i></div>
+            <h4>Likes</h4>
+            <span class="svc-price">₹0</span>
+            <button class="btn-svc btn-svc-pink">Get Now <i data-lucide="arrow-right"></i></button>
+          </div>
+
+          <div class="service-card" onclick="openService('comments')">
+            <div class="svc-icon bg-violet-soft"><i data-lucide="message-circle"></i></div>
+            <h4>Comments</h4>
+            <span class="svc-price">₹0</span>
+            <button class="btn-svc">Get Now <i data-lucide="arrow-right"></i></button>
+          </div>
+
+          <div class="service-card" onclick="openService('views')">
+            <div class="svc-icon bg-orange-soft"><i data-lucide="eye"></i></div>
+            <h4>Views</h4>
+            <span class="svc-price">₹0</span>
+            <button class="btn-svc btn-svc-pink">Get Now <i data-lucide="arrow-right"></i></button>
+          </div>
+
+          <div class="service-card" onclick="openService('reels')">
+            <div class="svc-icon bg-purple-soft"><i data-lucide="play-circle"></i></div>
+            <h4>Reels Views</h4>
+            <span class="svc-price">₹0</span>
+            <button class="btn-svc">Get Now <i data-lucide="arrow-right"></i></button>
+          </div>
+
+          <div class="service-card" onclick="openService('shares')">
+            <div class="svc-icon bg-pink-soft"><i data-lucide="share-2"></i></div>
+            <h4>Shares</h4>
+            <span class="svc-price">₹0</span>
+            <button class="btn-svc btn-svc-pink">Get Now <i data-lucide="arrow-right"></i></button>
+          </div>
+        </div>
+
+        <!-- Special Offer Banner -->
+        <div class="offer-banner" onclick="openService('followers')">
+          <div class="offer-left">
+            <div class="offer-gift"><i data-lucide="gift"></i></div>
+            <div>
+              <h4>Special Offer</h4>
+              <p>Get 10K Followers Just ₹0!</p>
+            </div>
+          </div>
+          <div class="offer-arrow"><i data-lucide="arrow-right"></i></div>
         </div>
       </div>
 
+      <!-- ========== SERVICE PACKAGE SELECTION VIEW ========== -->
+      <div id="view-service" class="tab-view">
+        <div class="subpage-header">
+          <button class="back-btn" onclick="switchNav('home', document.querySelectorAll('.nav-item')[0])">
+            <i data-lucide="arrow-left"></i>
+          </button>
+          <h3 id="svc-page-title">Buy Followers</h3>
+          <button class="icon-btn-plain"><i data-lucide="send" id="svc-page-top-icon"></i></button>
+        </div>
+
+        <div class="svc-hero-card">
+          <div class="svc-hero-icon"><i data-lucide="users" id="svc-hero-icon-el"></i></div>
+          <h2 id="svc-hero-heading">Buy Instagram Followers</h2>
+          <p id="svc-hero-sub">Real • Active • Instant Delivery</p>
+        </div>
+
+        <div id="packages-container" class="packages-list"></div>
+
+        <button class="btn-gradient mt-16" onclick="proceedOrder()">
+          Proceed to Pay <i data-lucide="arrow-right"></i>
+        </button>
+
+        <p class="safe-note"><i data-lucide="shield-check"></i> 100% Safe & Secure Payment</p>
+      </div>
+
+      <!-- ========== ORDERS VIEW ========== -->
       <div id="view-orders" class="tab-view">
-        <div class="placeholder-card">
+        <div class="subpage-header">
           <h3>My Orders</h3>
-          <p>Step 4 mein yahan Orders Stats aur History list aayegi.</p>
+          <button class="icon-btn-plain"><i data-lucide="shopping-cart"></i></button>
+        </div>
+
+        <div class="orders-stats-banner">
+          <div class="stat-col">
+            <i data-lucide="bar-chart-2"></i>
+            <span>Total Orders</span>
+            <h2 id="total-orders-count">2</h2>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-col">
+            <i data-lucide="check-circle-2"></i>
+            <span>Completed</span>
+            <h2 id="completed-orders-count">2</h2>
+          </div>
+        </div>
+
+        <div class="filter-pills">
+          <button class="pill active">All</button>
+          <button class="pill">Completed</button>
+          <button class="pill">Pending</button>
+        </div>
+
+        <div class="order-list" id="order-list-container">
+          <div class="order-item">
+            <div class="order-icon bg-purple-soft"><i data-lucide="users"></i></div>
+            <div class="order-info">
+              <h4>10K Followers</h4>
+              <span class="order-price">₹0</span>
+              <p>Order ID: IG123456</p>
+            </div>
+            <div class="order-status">
+              <span class="badge-green">Completed</span>
+              <small>Dec 24, 2026</small>
+            </div>
+          </div>
+
+          <div class="order-item">
+            <div class="order-icon bg-pink-soft"><i data-lucide="heart"></i></div>
+            <div class="order-info">
+              <h4>500 Likes</h4>
+              <span class="order-price">₹0</span>
+              <p>Order ID: IG123455</p>
+            </div>
+            <div class="order-status">
+              <span class="badge-green">Completed</span>
+              <small>Dec 23, 2026</small>
+            </div>
+          </div>
         </div>
       </div>
 
+      <!-- ========== WALLET VIEW ========== -->
       <div id="view-wallet" class="tab-view">
-        <div class="placeholder-card">
+        <div class="subpage-header">
           <h3>My Wallet</h3>
-          <p>Step 4 mein yahan Wallet Balance aur Transactions aayenge.</p>
+          <button class="icon-btn-plain"><i data-lucide="history"></i></button>
+        </div>
+
+        <div class="wallet-hero-card">
+          <div>
+            <span>Your Balance</span>
+            <h1>₹0</h1>
+          </div>
+          <button class="btn-white-pill" onclick="showToast('Add Money gateway ready soon!')">Top Up</button>
+        </div>
+
+        <div class="section-head"><h3>Quick Actions</h3></div>
+        <div class="quick-actions-grid">
+          <div class="qa-card" onclick="showToast('Add Funds clicked')">
+            <div class="qa-icon bg-purple-soft"><i data-lucide="plus-circle"></i></div>
+            <span>Add Funds</span>
+          </div>
+          <div class="qa-card" onclick="switchNav('orders', document.querySelectorAll('.nav-item')[1])">
+            <div class="qa-icon bg-orange-soft"><i data-lucide="receipt"></i></div>
+            <span>Transactions</span>
+          </div>
+          <div class="qa-card" onclick="showToast('Referral link copied!')">
+            <div class="qa-icon bg-pink-soft"><i data-lucide="share-2"></i></div>
+            <span>Referral</span>
+          </div>
+        </div>
+
+        <div class="section-head"><h3>Recent Transactions</h3></div>
+        <div class="txn-list">
+          <div class="txn-item">
+            <div class="txn-icon bg-green-soft"><i data-lucide="arrow-up-circle"></i></div>
+            <div class="txn-info">
+              <h4>Add Money</h4>
+              <small>Dec 24, 2026 • 10:30 AM</small>
+            </div>
+            <span class="txn-amt text-green">+₹100</span>
+          </div>
+          <div class="txn-item">
+            <div class="txn-icon bg-purple-soft"><i data-lucide="send"></i></div>
+            <div class="txn-info">
+              <h4>Order Placed</h4>
+              <small>Dec 23, 2026 • 08:20 PM</small>
+            </div>
+            <span class="txn-amt text-red">-₹0</span>
+          </div>
         </div>
       </div>
 
+      <!-- ========== SETTINGS VIEW ========== -->
       <div id="view-settings" class="tab-view">
-        <div class="placeholder-card">
+        <div class="subpage-header">
           <h3>Settings</h3>
-          <p>Step 4 mein yahan Profile Card aur Settings Menu aayega.</p>
-          <button class="btn-outline-danger" onclick="logoutDemo()">Logout</button>
+          <button class="icon-btn-plain"><i data-lucide="settings"></i></button>
         </div>
+
+        <div class="profile-card">
+          <div class="profile-avatar-lg" id="settings-avatar">U</div>
+          <div class="profile-meta">
+            <h3 id="user-display-name">Instagram User</h3>
+            <p id="user-display-email">user@gmail.com</p>
+          </div>
+        </div>
+
+        <div class="settings-menu">
+          <div class="menu-row" onclick="showToast('Account Settings')">
+            <div class="menu-left"><i data-lucide="user-cog"></i> Account Settings</div>
+            <i data-lucide="chevron-right" class="chevron"></i>
+          </div>
+          <div class="menu-row" onclick="showToast('Use Forgot Password on login screen')">
+            <div class="menu-left"><i data-lucide="lock"></i> Change Password</div>
+            <i data-lucide="chevron-right" class="chevron"></i>
+          </div>
+          <div class="menu-row">
+            <div class="menu-left"><i data-lucide="bell"></i> Notifications</div>
+            <label class="toggle-switch">
+              <input type="checkbox" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="menu-row" onclick="showToast('Support Team 24/7')">
+            <div class="menu-left"><i data-lucide="help-circle"></i> Help & Support</div>
+            <i data-lucide="chevron-right" class="chevron"></i>
+          </div>
+          <div class="menu-row" onclick="showToast('Privacy Policy')">
+            <div class="menu-left"><i data-lucide="shield"></i> Privacy Policy</div>
+            <i data-lucide="chevron-right" class="chevron"></i>
+          </div>
+          <div class="menu-row" onclick="showToast('Terms & Conditions')">
+            <div class="menu-left"><i data-lucide="file-text"></i> Terms & Conditions</div>
+            <i data-lucide="chevron-right" class="chevron"></i>
+          </div>
+        </div>
+
+        <button class="btn-logout" onclick="handleLogout()">
+          <i data-lucide="log-out"></i> Logout
+        </button>
       </div>
 
       <!-- Fixed Bottom Navigation Bar -->
@@ -167,7 +430,7 @@
           <i data-lucide="bar-chart-2"></i>
           <span>Orders</span>
         </button>
-        <button class="nav-fab" onclick="switchNav('home', document.querySelector('.nav-item'))">
+        <button class="nav-fab" onclick="openService('followers')">
           <i data-lucide="plus"></i>
         </button>
         <button class="nav-item" onclick="switchNav('wallet', this)">
@@ -183,67 +446,7 @@
 
   </div>
 
-  <script>
-    // Icons initialize
-    lucide.createIcons();
-
-    function switchAuthTab(tab) {
-      const loginTab = document.getElementById('tab-login');
-      const signupTab = document.getElementById('tab-signup');
-      const loginForm = document.getElementById('login-form');
-      const signupForm = document.getElementById('signup-form');
-      const footer = document.getElementById('auth-switch-footer');
-
-      if (tab === 'login') {
-        loginTab.classList.add('active');
-        signupTab.classList.remove('active');
-        loginForm.classList.add('active');
-        signupForm.classList.remove('active');
-        footer.innerHTML = `Don't have an account? <span class="text-purple" onclick="switchAuthTab('signup')">Sign Up</span>`;
-      } else {
-        signupTab.classList.add('active');
-        loginTab.classList.remove('active');
-        signupForm.classList.add('active');
-        loginForm.classList.remove('active');
-        footer.innerHTML = `Already have an account? <span class="text-purple" onclick="switchAuthTab('login')">Login</span>`;
-      }
-    }
-
-    function togglePassword(inputId, iconEl) {
-      const input = document.getElementById(inputId);
-      if (input.type === 'password') {
-        input.type = 'text';
-        iconEl.setAttribute('data-lucide', 'eye');
-      } else {
-        input.type = 'password';
-        iconEl.setAttribute('data-lucide', 'eye-off');
-      }
-      lucide.createIcons();
-    }
-
-    // Temporary demo navigation (Step 2 mein Firebase Auth lagayenge)
-    function handleAuthDemo(e) {
-      e.preventDefault();
-      document.getElementById('auth-screen').classList.remove('active');
-      document.getElementById('main-app').classList.remove('hidden');
-    }
-
-    function handleGoogleLogin() {
-      document.getElementById('auth-screen').classList.remove('active');
-      document.getElementById('main-app').classList.remove('hidden');
-    }
-
-    function logoutDemo() {
-      document.getElementById('main-app').classList.add('hidden');
-      document.getElementById('auth-screen').classList.add('active');
-    }
-
-    function switchNav(viewName, btn) {
-      document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
-      document.getElementById('view-' + viewName).classList.add('active');
-      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-    }
-  </script>
+  <!-- Firebase Auth & App Logic -->
+  <script type="module" src="auth.js"></script>
 </body>
 </html>
