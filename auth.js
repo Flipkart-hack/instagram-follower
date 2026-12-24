@@ -21,7 +21,6 @@ import {
   addDoc,
   query,
   where,
-  orderBy,
   onSnapshot,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -35,13 +34,16 @@ const firebaseConfig = {
   appId: "1:1052927832915:web:76149b20ad420e76f667a6"
 };
 
-const UPI_ID = "hopeful@ptyes";
-const PAYEE_NAME = "Instagram Growth";
-
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 const googleProvider = new GoogleAuthProvider();
+
+// Dynamic values (synced live from Admin Panel)
+let dynamicUpiId = "hopeful@ptyes";
+let dynamicPayeeName = "Instagram Growth";
+let dynamicQrUrl = "qr-code.jpg";
+let appVisibility = { showNavi: true, showGpay: true, showPaytm: true, showPhonePe: true };
 
 let currentUser = null;
 let currentWalletBalance = 0;
@@ -71,6 +73,112 @@ window.showToast = function (message, type = "info") {
   clearTimeout(window._toastTimer);
   window._toastTimer = setTimeout(() => { toast.style.opacity = "0"; }, 2800);
 };
+
+// ==================== DEFAULT SERVICES DATA ====================
+const serviceData = {
+  followers: {
+    title: "Buy Followers", heading: "Buy Instagram Followers", sub: "Real • Active • Instant Delivery", icon: "users",
+    packages: [
+      { qty: "500 Followers", desc: "Best for Beginners", price: "₹499", old: "₹999", amount: 499 },
+      { qty: "1K Followers", desc: "Grow Your Profile", price: "₹999", old: "₹1,999", amount: 999 },
+      { qty: "10K Followers", desc: "Boost Your Reach", price: "₹4,999", old: "₹9,999", amount: 4999, popular: true },
+      { qty: "20K Followers", desc: "Go Viral", price: "₹7,999", old: "₹14,999", amount: 7999 },
+      { qty: "50K Followers", desc: "For Influencers", price: "₹14,999", old: "₹24,999", amount: 14999 },
+      { qty: "100K Followers", desc: "Be a Star", price: "₹24,999", old: "₹39,999", amount: 24999 }
+    ]
+  },
+  likes: {
+    title: "Buy Likes", heading: "Buy Instagram Likes", sub: "Get More Likes, Grow Faster", icon: "heart",
+    packages: [
+      { qty: "100 Likes", desc: "Instant Likes", price: "₹199", old: "₹399", amount: 199 },
+      { qty: "500 Likes", desc: "Popular Choice", price: "₹499", old: "₹999", amount: 499, popular: true },
+      { qty: "1K Likes", desc: "Best Value", price: "₹999", old: "₹1,999", amount: 999 },
+      { qty: "5K Likes", desc: "For Viral Posts", price: "₹3,999", old: "₹6,999", amount: 3999 },
+      { qty: "10K Likes", desc: "Max Growth", price: "₹6,999", old: "₹11,999", amount: 6999 }
+    ]
+  },
+  comments: {
+    title: "Buy Comments", heading: "Buy Instagram Comments", sub: "Make Your Post More Engaging", icon: "message-circle",
+    packages: [
+      { qty: "10 Comments", desc: "Real Comments", price: "₹99", old: "₹199", amount: 99 },
+      { qty: "50 Comments", desc: "Popular Choice", price: "₹299", old: "₹599", amount: 299, popular: true },
+      { qty: "100 Comments", desc: "Boost Engagement", price: "₹499", old: "₹999", amount: 499 },
+      { qty: "500 Comments", desc: "Go Viral", price: "₹1,999", old: "₹3,999", amount: 1999 }
+    ]
+  },
+  views: {
+    title: "Buy Views", heading: "Buy Instagram Views", sub: "Fast & Organic Video Views", icon: "eye",
+    packages: [
+      { qty: "1K Views", desc: "Instant Start", price: "₹199", old: "₹399", amount: 199 },
+      { qty: "10K Views", desc: "Popular Choice", price: "₹799", old: "₹1,499", amount: 799, popular: true },
+      { qty: "50K Views", desc: "Go Viral", price: "₹2,499", old: "₹4,999", amount: 2499 }
+    ]
+  },
+  reels: {
+    title: "Buy Reels Views", heading: "Buy Instagram Reels Views", sub: "Reach Explore Page Fast", icon: "play-circle",
+    packages: [
+      { qty: "5K Reels Views", desc: "Quick Boost", price: "₹299", old: "₹599", amount: 299 },
+      { qty: "25K Reels Views", desc: "Popular Choice", price: "₹999", old: "₹1,999", amount: 999, popular: true },
+      { qty: "100K Reels Views", desc: "Viral Reach", price: "₹3,499", old: "₹6,999", amount: 3499 }
+    ]
+  },
+  shares: {
+    title: "Buy Shares", heading: "Buy Instagram Shares", sub: "Increase Post Reach Organically", icon: "share-2",
+    packages: [
+      { qty: "100 Shares", desc: "Quick Boost", price: "₹199", old: "₹399", amount: 199 },
+      { qty: "500 Shares", desc: "Popular Choice", price: "₹599", old: "₹1,199", amount: 599, popular: true },
+      { qty: "2K Shares", desc: "Max Engagement", price: "₹1,499", old: "₹2,999", amount: 1499 }
+    ]
+  }
+};
+
+// ==================== LIVE SETTINGS SYNC (FROM ADMIN PANEL) ====================
+onSnapshot(doc(db, "settings", "payment"), (snap) => {
+  if (!snap.exists()) return;
+  const d = snap.data();
+  dynamicUpiId = d.upiId || "hopeful@ptyes";
+  dynamicPayeeName = d.payeeName || "Instagram Growth";
+  dynamicQrUrl = d.qrUrl || "qr-code.jpg";
+  appVisibility = {
+    showNavi: d.showNavi !== false,
+    showGpay: d.showGpay !== false,
+    showPaytm: d.showPaytm !== false,
+    showPhonePe: d.showPhonePe !== false
+  };
+
+  document.querySelectorAll(".qr-img").forEach(img => { img.src = dynamicQrUrl; });
+  document.querySelectorAll(".upi-text").forEach(el => { el.innerText = dynamicUpiId; });
+
+  const setVis = (id, show) => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = show ? "flex" : "none";
+  };
+  setVis("link-navi", appVisibility.showNavi);
+  setVis("link-gpay", appVisibility.showGpay);
+  setVis("link-paytm", appVisibility.showPaytm);
+  setVis("link-phonepe", appVisibility.showPhonePe);
+  setVis("wallet-link-navi", appVisibility.showNavi);
+  setVis("wallet-link-gpay", appVisibility.showGpay);
+  setVis("wallet-link-paytm", appVisibility.showPaytm);
+  setVis("wallet-link-phonepe", appVisibility.showPhonePe);
+});
+
+onSnapshot(doc(db, "settings", "services"), (snap) => {
+  if (!snap.exists()) return;
+  const all = snap.data();
+  Object.keys(all).forEach(key => {
+    if (serviceData[key] && Array.isArray(all[key]) && all[key].length) {
+      serviceData[key].packages = all[key].map(p => ({
+        qty: p.qty,
+        desc: p.desc || "",
+        amount: Number(p.amount) || 0,
+        price: `₹${Number(p.amount) || 0}`,
+        old: p.old || "",
+        popular: !!p.popular
+      }));
+    }
+  });
+});
 
 function updateBalanceUI(amount) {
   currentWalletBalance = Number(amount) || 0;
@@ -110,7 +218,6 @@ onAuthStateChanged(auth, async (user) => {
     document.getElementById("user-display-name").innerText = name;
     document.getElementById("user-display-email").innerText = email;
 
-    // Ensure user doc exists in Firestore with walletBalance: 0
     const userRef = doc(db, "users", user.uid);
     const snap = await getDoc(userRef);
     if (!snap.exists()) {
@@ -123,12 +230,10 @@ onAuthStateChanged(auth, async (user) => {
       });
     }
 
-    // Real-time wallet balance listener
     unsubUser = onSnapshot(userRef, (d) => {
       if (d.exists()) updateBalanceUI(d.data().walletBalance || 0);
     });
 
-    // Real-time wallet transactions listener
     const txnQ = query(collection(db, "wallet_requests"), where("uid", "==", user.uid));
     unsubTxns = onSnapshot(txnQ, (snapshot) => {
       const list = document.getElementById("wallet-txn-list");
@@ -165,7 +270,6 @@ onAuthStateChanged(auth, async (user) => {
       lucide.createIcons();
     });
 
-    // Real-time orders listener
     const orderQ = query(collection(db, "orders"), where("uid", "==", user.uid));
     unsubOrders = onSnapshot(orderQ, (snapshot) => {
       const list = document.getElementById("order-list-container");
@@ -204,7 +308,6 @@ onAuthStateChanged(auth, async (user) => {
       lucide.createIcons();
     });
 
-    // Load notification preference
     const savedNotif = localStorage.getItem("ig_notif_enabled");
     if (savedNotif !== null) {
       document.getElementById("notif-toggle").checked = savedNotif === "true";
@@ -282,7 +385,6 @@ window.handleLogout = async function () {
   showToast("Logged out successfully.", "info");
 };
 
-// ==================== NAVIGATION ====================
 window.switchNav = function (viewName, btn) {
   document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active"));
   const target = document.getElementById("view-" + viewName);
@@ -290,64 +392,6 @@ window.switchNav = function (viewName, btn) {
   document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
   if (btn) btn.classList.add("active");
   window.scrollTo(0, 0);
-};
-
-// ==================== SERVICES DATA ====================
-const serviceData = {
-  followers: {
-    title: "Buy Followers", heading: "Buy Instagram Followers", sub: "Real • Active • Instant Delivery", icon: "users",
-    packages: [
-      { qty: "500 Followers", desc: "Best for Beginners", price: "₹499", old: "₹999", amount: 499 },
-      { qty: "1K Followers", desc: "Grow Your Profile", price: "₹999", old: "₹1,999", amount: 999 },
-      { qty: "10K Followers", desc: "Boost Your Reach", price: "₹4,999", old: "₹9,999", amount: 4999, popular: true },
-      { qty: "20K Followers", desc: "Go Viral", price: "₹7,999", old: "₹14,999", amount: 7999 },
-      { qty: "50K Followers", desc: "For Influencers", price: "₹14,999", old: "₹24,999", amount: 14999 },
-      { qty: "100K Followers", desc: "Be a Star", price: "₹24,999", old: "₹39,999", amount: 24999 }
-    ]
-  },
-  likes: {
-    title: "Buy Likes", heading: "Buy Instagram Likes", sub: "Get More Likes, Grow Faster", icon: "heart",
-    packages: [
-      { qty: "100 Likes", desc: "Instant Likes", price: "₹199", old: "₹399", amount: 199 },
-      { qty: "500 Likes", desc: "Popular Choice", price: "₹499", old: "₹999", amount: 499, popular: true },
-      { qty: "1K Likes", desc: "Best Value", price: "₹999", old: "₹1,999", amount: 999 },
-      { qty: "5K Likes", desc: "For Viral Posts", price: "₹3,999", old: "₹6,999", amount: 3999 },
-      { qty: "10K Likes", desc: "Max Growth", price: "₹6,999", old: "₹11,999", amount: 6999 }
-    ]
-  },
-  comments: {
-    title: "Buy Comments", heading: "Buy Instagram Comments", sub: "Make Your Post More Engaging", icon: "message-circle",
-    packages: [
-      { qty: "10 Comments", desc: "Real Comments", price: "₹99", old: "₹199", amount: 99 },
-      { qty: "50 Comments", desc: "Popular Choice", price: "₹299", old: "₹599", amount: 299, popular: true },
-      { qty: "100 Comments", desc: "Boost Engagement", price: "₹499", old: "₹999", amount: 499 },
-      { qty: "500 Comments", desc: "Go Viral", price: "₹1,999", old: "₹3,999", amount: 1999 }
-    ]
-  },
-  views: {
-    title: "Buy Views", heading: "Buy Instagram Views", sub: "Fast & Organic Video Views", icon: "eye",
-    packages: [
-      { qty: "1K Views", desc: "Instant Start", price: "₹199", old: "₹399", amount: 199 },
-      { qty: "10K Views", desc: "Popular Choice", price: "₹799", old: "₹1,499", amount: 799, popular: true },
-      { qty: "50K Views", desc: "Go Viral", price: "₹2,499", old: "₹4,999", amount: 2499 }
-    ]
-  },
-  reels: {
-    title: "Buy Reels Views", heading: "Buy Instagram Reels Views", sub: "Reach Explore Page Fast", icon: "play-circle",
-    packages: [
-      { qty: "5K Reels Views", desc: "Quick Boost", price: "₹299", old: "₹599", amount: 299 },
-      { qty: "25K Reels Views", desc: "Popular Choice", price: "₹999", old: "₹1,999", amount: 999, popular: true },
-      { qty: "100K Reels Views", desc: "Viral Reach", price: "₹3,499", old: "₹6,999", amount: 3499 }
-    ]
-  },
-  shares: {
-    title: "Buy Shares", heading: "Buy Instagram Shares", sub: "Increase Post Reach Organically", icon: "share-2",
-    packages: [
-      { qty: "100 Shares", desc: "Quick Boost", price: "₹199", old: "₹399", amount: 199 },
-      { qty: "500 Shares", desc: "Popular Choice", price: "₹599", old: "₹1,199", amount: 599, popular: true },
-      { qty: "2K Shares", desc: "Max Engagement", price: "₹1,499", old: "₹2,999", amount: 1499 }
-    ]
-  }
 };
 
 window.openService = function (key) {
@@ -388,12 +432,10 @@ window.openService = function (key) {
   lucide.createIcons();
 };
 
-// ==================== CHECKOUT: WALLET VS QR ====================
 window.proceedOrder = function () {
   if (!selectedPackage) return;
   const amt = selectedPackage.amount;
 
-  // Agar wallet balance enough hai -> QR page mat kholo, English confirmation modal dikhao
   if (currentWalletBalance >= amt) {
     document.getElementById("wallet-confirm-text").innerText =
       `Your wallet balance is ₹${currentWalletBalance}. Do you want to deduct ₹${amt} from your wallet for ${selectedPackage.qty}?`;
@@ -402,14 +444,14 @@ window.proceedOrder = function () {
     return;
   }
 
-  // Warna normal QR & UPI checkout page kholo
   document.getElementById("checkout-plan-name").innerText = selectedPackage.qty;
   document.getElementById("checkout-plan-price-badge").innerText = `₹${amt}`;
   document.getElementById("checkout-pay-amount").innerText = `₹${amt}`;
 
-  const upiUrl = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(PAYEE_NAME)}&am=${amt}&cu=INR&tn=${encodeURIComponent(selectedPackage.qty)}`;
+  const upiUrl = `upi://pay?pa=${encodeURIComponent(dynamicUpiId)}&pn=${encodeURIComponent(dynamicPayeeName)}&am=${amt}&cu=INR&tn=${encodeURIComponent(selectedPackage.qty)}`;
   ["link-navi", "link-gpay", "link-paytm", "link-phonepe"].forEach(id => {
-    document.getElementById(id).href = upiUrl;
+    const el = document.getElementById(id);
+    if (el) el.href = upiUrl;
   });
 
   switchNav("checkout", null);
@@ -422,10 +464,9 @@ window.confirmWalletPayment = async function () {
   closeModal("wallet-confirm-modal");
 
   try {
-    const userRef = doc(db, "users", currentUser.uid);
-    await updateDoc(userRef, { walletBalance: increment(-amt) });
-
+    await updateDoc(doc(db, "users", currentUser.uid), { walletBalance: increment(-amt) });
     const now = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+
     await addDoc(collection(db, "orders"), {
       uid: currentUser.uid,
       email: currentUser.email,
@@ -454,7 +495,6 @@ window.confirmWalletPayment = async function () {
   }
 };
 
-// ==================== ADD MONEY TO WALLET (QR + ADMIN APPROVAL) ====================
 window.openAddMoney = function () {
   document.getElementById("wallet-add-amount").value = "";
   updateAddMoneyAmount(0);
@@ -465,9 +505,10 @@ window.openAddMoney = function () {
 window.updateAddMoneyAmount = function (val) {
   const amt = Number(val) > 0 ? Number(val) : 0;
   document.getElementById("add-money-display").innerText = `₹${amt}`;
-  const upiUrl = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(PAYEE_NAME)}&am=${amt}&cu=INR&tn=Wallet+TopUp`;
+  const upiUrl = `upi://pay?pa=${encodeURIComponent(dynamicUpiId)}&pn=${encodeURIComponent(dynamicPayeeName)}&am=${amt}&cu=INR&tn=Wallet+TopUp`;
   ["wallet-link-navi", "wallet-link-gpay", "wallet-link-paytm", "wallet-link-phonepe"].forEach(id => {
-    document.getElementById(id).href = upiUrl;
+    const el = document.getElementById(id);
+    if (el) el.href = upiUrl;
   });
 };
 
@@ -476,14 +517,8 @@ window.submitWalletDeposit = async function () {
   const amt = Number(document.getElementById("wallet-add-amount").value);
   const ssFile = document.getElementById("wallet-ss-input").files[0];
 
-  if (!amt || amt <= 0) {
-    showToast("Please enter a valid amount to add.", "error");
-    return;
-  }
-  if (!ssFile) {
-    showToast("Please upload payment screenshot.", "error");
-    return;
-  }
+  if (!amt || amt <= 0) { showToast("Please enter a valid amount to add.", "error"); return; }
+  if (!ssFile) { showToast("Please upload payment screenshot.", "error"); return; }
 
   try {
     const now = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
@@ -498,7 +533,6 @@ window.submitWalletDeposit = async function () {
       dateText: now,
       createdAt: serverTimestamp()
     });
-
     showToast("Request submitted! Processing until admin approves.", "success");
     switchNav("wallet", document.querySelectorAll(".nav-item")[2]);
   } catch (err) {
@@ -506,11 +540,10 @@ window.submitWalletDeposit = async function () {
   }
 };
 
-// ==================== COMMON UTILS ====================
 window.copyUpiId = function () {
-  navigator.clipboard.writeText(UPI_ID).then(() => {
-    showToast("UPI ID copied: " + UPI_ID, "success");
-  }).catch(() => showToast("UPI ID: " + UPI_ID, "info"));
+  navigator.clipboard.writeText(dynamicUpiId).then(() => {
+    showToast("UPI ID copied: " + dynamicUpiId, "success");
+  }).catch(() => showToast("UPI ID: " + dynamicUpiId, "info"));
 };
 
 window.copyReferralLink = function () {
@@ -561,10 +594,7 @@ window.submitPaymentOrder = async function () {
   }
 };
 
-// ==================== WORKING SETTINGS ====================
-window.closeModal = function (id) {
-  document.getElementById(id).classList.add("hidden");
-};
+window.closeModal = function (id) { document.getElementById(id).classList.add("hidden"); };
 
 window.openAccountSettingsModal = function () {
   if (!currentUser) return;
@@ -583,9 +613,7 @@ window.saveAccountSettings = async function () {
     document.getElementById("user-display-name").innerText = newName;
     closeModal("account-settings-modal");
     showToast("Profile updated successfully!", "success");
-  } catch (err) {
-    showToast("Update failed: " + err.message, "error");
-  }
+  } catch (err) { showToast("Update failed: " + err.message, "error"); }
 };
 
 window.handleChangePasswordFromSettings = async function () {
@@ -593,9 +621,7 @@ window.handleChangePasswordFromSettings = async function () {
   try {
     await sendPasswordResetEmail(auth, currentUser.email);
     showToast("Password reset link sent to " + currentUser.email, "success");
-  } catch (err) {
-    showToast(err.message.replace("Firebase: ", ""), "error");
-  }
+  } catch (err) { showToast(err.message.replace("Firebase: ", ""), "error"); }
 };
 
 window.toggleNotifications = function (enabled) {
