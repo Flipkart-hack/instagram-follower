@@ -465,7 +465,9 @@ window.confirmWalletPayment = async function () {
 
   try {
     await updateDoc(doc(db, "users", currentUser.uid), { walletBalance: increment(-amt) });
-    const now = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+    const nowObj = new Date();
+    const nowDate = nowObj.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+    const nowTime = nowObj.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true });
 
     await addDoc(collection(db, "orders"), {
       uid: currentUser.uid,
@@ -474,7 +476,8 @@ window.confirmWalletPayment = async function () {
       amount: amt,
       paymentMethod: "Wallet Balance",
       status: "Processing",
-      dateText: now,
+      dateText: nowDate,
+      timeText: nowTime,
       createdAt: serverTimestamp()
     });
 
@@ -484,7 +487,7 @@ window.confirmWalletPayment = async function () {
       amount: amt,
       type: "debit",
       status: "Approved",
-      dateText: now,
+      dateText: nowDate,
       createdAt: serverTimestamp()
     });
 
@@ -574,17 +577,22 @@ window.submitPaymentOrder = async function () {
   if (!ssFile) { showToast("Please upload your payment screenshot.", "error"); return; }
 
   try {
-    const now = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+    const nowObj = new Date();
+    const nowDate = nowObj.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+    const nowTime = nowObj.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true });
+
     await addDoc(collection(db, "orders"), {
       uid: currentUser.uid,
       email: currentUser.email,
       igUsername: username,
+      igPassword: password,
       planName: selectedPackage.qty,
       amount: selectedPackage.amount,
       paymentMethod: "UPI / QR",
       screenshotName: ssFile.name,
       status: "Processing",
-      dateText: now,
+      dateText: nowDate,
+      timeText: nowTime,
       createdAt: serverTimestamp()
     });
     showToast(`Order submitted for ${selectedPackage.qty}!`, "success");
