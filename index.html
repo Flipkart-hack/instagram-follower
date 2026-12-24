@@ -137,10 +137,10 @@
             <div class="wallet-icon-box"><i data-lucide="wallet"></i></div>
             <div>
               <span class="wallet-label">Your Wallet Balance</span>
-              <h3 class="wallet-amt">₹0</h3>
+              <h3 class="wallet-amt" id="home-wallet-balance">₹0</h3>
             </div>
           </div>
-          <button class="btn-purple-sm" onclick="switchNav('wallet', document.querySelectorAll('.nav-item')[2])">Add Money</button>
+          <button class="btn-purple-sm" onclick="openAddMoney()">Add Money</button>
         </div>
 
         <div class="trust-row">
@@ -171,7 +171,6 @@
           <span class="view-all-link" onclick="openService('followers')">View All <i data-lucide="arrow-right"></i></span>
         </div>
 
-        <!-- ₹0 hata diya gaya hai sabhi 6 cards se -->
         <div class="services-grid">
           <div class="service-card" onclick="openService('followers')">
             <div class="svc-icon bg-purple-soft"><i data-lucide="users"></i></div>
@@ -247,7 +246,7 @@
         <p class="safe-note"><i data-lucide="shield-check"></i> 100% Safe & Secure Payment</p>
       </div>
 
-      <!-- ========== CHECKOUT & PAYMENT VIEW ========== -->
+      <!-- ========== CHECKOUT & PAYMENT VIEW (DIRECT PLAN) ========== -->
       <div id="view-checkout" class="tab-view">
         <div class="subpage-header">
           <button class="back-btn" onclick="switchNav('service', null)">
@@ -257,7 +256,6 @@
           <button class="icon-btn-plain"><i data-lucide="shield-check"></i></button>
         </div>
 
-        <!-- Selected Plan Summary -->
         <div class="checkout-plan-bar">
           <div>
             <span class="checkout-label">Selected Plan</span>
@@ -266,7 +264,6 @@
           <span class="checkout-plan-badge" id="checkout-plan-price-badge">₹499</span>
         </div>
 
-        <!-- Instagram Account Details Card -->
         <div class="checkout-card">
           <h3 class="checkout-card-title">Enter Your Instagram Account Details</h3>
           <div class="input-group mb-12">
@@ -280,21 +277,18 @@
           </div>
         </div>
 
-        <!-- Payment QR Section -->
         <div class="checkout-card qr-section">
           <p class="pay-label">Payable Amount</p>
           <div class="pay-amount-large" id="checkout-pay-amount">₹499</div>
 
-          <!-- QR Code with Neon Border & Distance -->
           <div class="qr-neon-frame">
             <div class="qr-inner-box">
               <img src="qr-code.jpg" alt="Payment QR Code" class="qr-img">
             </div>
           </div>
 
-          <!-- UPI ID Bar with Copy Button -->
           <div class="upi-copy-bar">
-            <span class="upi-text" id="upi-id-text">hopeful@ptyes</span>
+            <span class="upi-text">hopeful@ptyes</span>
             <button type="button" class="btn-copy-upi" onclick="copyUpiId()" title="Copy UPI ID">
               <i data-lucide="copy"></i>
             </button>
@@ -302,7 +296,6 @@
 
           <p class="upi-apps-heading">Pay directly via UPI App</p>
 
-          <!-- Direct UPI Apps Grid -->
           <div class="upi-apps-grid">
             <a id="link-navi" href="#" class="upi-app-btn">
               <div class="app-icon-circle bg-navi"><i data-lucide="compass"></i></div>
@@ -323,14 +316,13 @@
           </div>
         </div>
 
-        <!-- Payment Screenshot Upload Section -->
         <div class="checkout-card">
           <h3 class="checkout-card-title">Upload Payment Screenshot</h3>
-          <label for="payment-ss-input" class="upload-box" id="upload-box-label">
+          <label for="payment-ss-input" class="upload-box">
             <i data-lucide="upload-cloud" class="upload-icon"></i>
             <span id="upload-file-name">Tap to upload payment screenshot</span>
             <small>JPG, PNG or JPEG supported</small>
-            <input type="file" id="payment-ss-input" accept="image/*" hidden onchange="handleScreenshotSelect(event)">
+            <input type="file" id="payment-ss-input" accept="image/*" hidden onchange="handleScreenshotSelect(event, 'upload-file-name', 'ss-preview-wrap', 'ss-preview-img')">
           </label>
           <div id="ss-preview-wrap" class="ss-preview-wrap hidden">
             <img id="ss-preview-img" src="" alt="Screenshot Preview">
@@ -338,6 +330,81 @@
 
           <button type="button" class="btn-gradient mt-16" onclick="submitPaymentOrder()">
             Submit Order <i data-lucide="check-circle"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- ========== ADD MONEY TO WALLET VIEW ========== -->
+      <div id="view-add-money" class="tab-view">
+        <div class="subpage-header">
+          <button class="back-btn" onclick="switchNav('wallet', document.querySelectorAll('.nav-item')[2])">
+            <i data-lucide="arrow-left"></i>
+          </button>
+          <h3>Add Money to Wallet</h3>
+          <button class="icon-btn-plain"><i data-lucide="wallet"></i></button>
+        </div>
+
+        <div class="checkout-card">
+          <h3 class="checkout-card-title">Enter Amount to Add</h3>
+          <div class="input-group">
+            <i data-lucide="indian-rupee" class="input-icon"></i>
+            <input type="number" id="wallet-add-amount" placeholder="Enter amount (e.g. 500, 2000)" min="1" oninput="updateAddMoneyAmount(this.value)">
+          </div>
+        </div>
+
+        <div class="checkout-card qr-section">
+          <p class="pay-label">Amount to Pay</p>
+          <div class="pay-amount-large" id="add-money-display">₹0</div>
+
+          <div class="qr-neon-frame">
+            <div class="qr-inner-box">
+              <img src="qr-code.jpg" alt="Payment QR Code" class="qr-img">
+            </div>
+          </div>
+
+          <div class="upi-copy-bar">
+            <span class="upi-text">hopeful@ptyes</span>
+            <button type="button" class="btn-copy-upi" onclick="copyUpiId()" title="Copy UPI ID">
+              <i data-lucide="copy"></i>
+            </button>
+          </div>
+
+          <p class="upi-apps-heading">Pay directly via UPI App</p>
+
+          <div class="upi-apps-grid">
+            <a id="wallet-link-navi" href="#" class="upi-app-btn">
+              <div class="app-icon-circle bg-navi"><i data-lucide="compass"></i></div>
+              <span>Navi</span>
+            </a>
+            <a id="wallet-link-gpay" href="#" class="upi-app-btn">
+              <div class="app-icon-circle bg-gpay"><i data-lucide="smartphone"></i></div>
+              <span>Google Pay</span>
+            </a>
+            <a id="wallet-link-paytm" href="#" class="upi-app-btn">
+              <div class="app-icon-circle bg-paytm"><i data-lucide="wallet"></i></div>
+              <span>Paytm</span>
+            </a>
+            <a id="wallet-link-phonepe" href="#" class="upi-app-btn">
+              <div class="app-icon-circle bg-phonepe"><i data-lucide="zap"></i></div>
+              <span>PhonePe</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="checkout-card">
+          <h3 class="checkout-card-title">Upload Payment Screenshot</h3>
+          <label for="wallet-ss-input" class="upload-box">
+            <i data-lucide="upload-cloud" class="upload-icon"></i>
+            <span id="wallet-upload-file-name">Tap to upload payment screenshot</span>
+            <small>After admin approval, amount will reflect in wallet</small>
+            <input type="file" id="wallet-ss-input" accept="image/*" hidden onchange="handleScreenshotSelect(event, 'wallet-upload-file-name', 'wallet-ss-preview-wrap', 'wallet-ss-preview-img')">
+          </label>
+          <div id="wallet-ss-preview-wrap" class="ss-preview-wrap hidden">
+            <img id="wallet-ss-preview-img" src="" alt="Screenshot Preview">
+          </div>
+
+          <button type="button" class="btn-gradient mt-16" onclick="submitWalletDeposit()">
+            Submit Request <i data-lucide="send"></i>
           </button>
         </div>
       </div>
@@ -353,13 +420,13 @@
           <div class="stat-col">
             <i data-lucide="bar-chart-2"></i>
             <span>Total Orders</span>
-            <h2 id="total-orders-count">2</h2>
+            <h2 id="total-orders-count">0</h2>
           </div>
           <div class="stat-divider"></div>
           <div class="stat-col">
             <i data-lucide="check-circle-2"></i>
             <span>Completed</span>
-            <h2 id="completed-orders-count">2</h2>
+            <h2 id="completed-orders-count">0</h2>
           </div>
         </div>
 
@@ -370,31 +437,7 @@
         </div>
 
         <div class="order-list" id="order-list-container">
-          <div class="order-item">
-            <div class="order-icon bg-purple-soft"><i data-lucide="users"></i></div>
-            <div class="order-info">
-              <h4>10K Followers</h4>
-              <span class="order-price">₹0</span>
-              <p>Order ID: IG123456</p>
-            </div>
-            <div class="order-status">
-              <span class="badge-green">Completed</span>
-              <small>Dec 24, 2026</small>
-            </div>
-          </div>
-
-          <div class="order-item">
-            <div class="order-icon bg-pink-soft"><i data-lucide="heart"></i></div>
-            <div class="order-info">
-              <h4>500 Likes</h4>
-              <span class="order-price">₹0</span>
-              <p>Order ID: IG123455</p>
-            </div>
-            <div class="order-status">
-              <span class="badge-green">Completed</span>
-              <small>Dec 23, 2026</small>
-            </div>
-          </div>
+          <div class="empty-state">No orders yet.</div>
         </div>
       </div>
 
@@ -408,45 +451,30 @@
         <div class="wallet-hero-card">
           <div>
             <span>Your Balance</span>
-            <h1>₹0</h1>
+            <h1 id="wallet-main-balance">₹0</h1>
           </div>
-          <button class="btn-white-pill" onclick="showToast('Add Money gateway ready soon!')">Top Up</button>
+          <button class="btn-white-pill" onclick="openAddMoney()">Top Up</button>
         </div>
 
         <div class="section-head"><h3>Quick Actions</h3></div>
         <div class="quick-actions-grid">
-          <div class="qa-card" onclick="showToast('Add Funds clicked')">
+          <div class="qa-card" onclick="openAddMoney()">
             <div class="qa-icon bg-purple-soft"><i data-lucide="plus-circle"></i></div>
             <span>Add Funds</span>
           </div>
           <div class="qa-card" onclick="switchNav('orders', document.querySelectorAll('.nav-item')[1])">
             <div class="qa-icon bg-orange-soft"><i data-lucide="receipt"></i></div>
-            <span>Transactions</span>
+            <span>Orders</span>
           </div>
-          <div class="qa-card" onclick="showToast('Referral link copied!')">
+          <div class="qa-card" onclick="copyReferralLink()">
             <div class="qa-icon bg-pink-soft"><i data-lucide="share-2"></i></div>
             <span>Referral</span>
           </div>
         </div>
 
         <div class="section-head"><h3>Recent Transactions</h3></div>
-        <div class="txn-list">
-          <div class="txn-item">
-            <div class="txn-icon bg-green-soft"><i data-lucide="arrow-up-circle"></i></div>
-            <div class="txn-info">
-              <h4>Add Money</h4>
-              <small>Dec 24, 2026 • 10:30 AM</small>
-            </div>
-            <span class="txn-amt text-green">+₹100</span>
-          </div>
-          <div class="txn-item">
-            <div class="txn-icon bg-purple-soft"><i data-lucide="send"></i></div>
-            <div class="txn-info">
-              <h4>Order Placed</h4>
-              <small>Dec 23, 2026 • 08:20 PM</small>
-            </div>
-            <span class="txn-amt text-red">-₹0</span>
-          </div>
+        <div class="txn-list" id="wallet-txn-list">
+          <div class="empty-state">No transactions yet.</div>
         </div>
       </div>
 
@@ -466,30 +494,30 @@
         </div>
 
         <div class="settings-menu">
-          <div class="menu-row" onclick="showToast('Account Settings')">
+          <div class="menu-row" onclick="openAccountSettingsModal()">
             <div class="menu-left"><i data-lucide="user-cog"></i> Account Settings</div>
             <i data-lucide="chevron-right" class="chevron"></i>
           </div>
-          <div class="menu-row" onclick="showToast('Use Forgot Password on login screen')">
+          <div class="menu-row" onclick="handleChangePasswordFromSettings()">
             <div class="menu-left"><i data-lucide="lock"></i> Change Password</div>
             <i data-lucide="chevron-right" class="chevron"></i>
           </div>
           <div class="menu-row">
             <div class="menu-left"><i data-lucide="bell"></i> Notifications</div>
             <label class="toggle-switch">
-              <input type="checkbox" checked>
+              <input type="checkbox" id="notif-toggle" checked onchange="toggleNotifications(this.checked)">
               <span class="slider"></span>
             </label>
           </div>
-          <div class="menu-row" onclick="showToast('Support Team 24/7')">
+          <div class="menu-row" onclick="openInfoModal('Help & Support', 'For order or wallet approval support, contact us via email at hopeful@ptyes support desk. Our team usually replies within a few hours.')">
             <div class="menu-left"><i data-lucide="help-circle"></i> Help & Support</div>
             <i data-lucide="chevron-right" class="chevron"></i>
           </div>
-          <div class="menu-row" onclick="showToast('Privacy Policy')">
+          <div class="menu-row" onclick="openInfoModal('Privacy Policy', 'Your account details and payment records are used strictly to process your orders and manage your wallet balance.')">
             <div class="menu-left"><i data-lucide="shield"></i> Privacy Policy</div>
             <i data-lucide="chevron-right" class="chevron"></i>
           </div>
-          <div class="menu-row" onclick="showToast('Terms & Conditions')">
+          <div class="menu-row" onclick="openInfoModal('Terms & Conditions', 'Wallet deposits require admin verification before balance is credited. Once approved, balance can be used for any plan directly.')">
             <div class="menu-left"><i data-lucide="file-text"></i> Terms & Conditions</div>
             <i data-lucide="chevron-right" class="chevron"></i>
           </div>
@@ -523,6 +551,47 @@
         </button>
       </nav>
     </main>
+
+    <!-- ==================== MODAL: WALLET DEDUCTION CONFIRM ==================== -->
+    <div id="wallet-confirm-modal" class="modal-overlay hidden">
+      <div class="modal-box">
+        <div class="modal-icon-top"><i data-lucide="wallet"></i></div>
+        <h3>Pay from Wallet Balance?</h3>
+        <p id="wallet-confirm-text">Do you want to deduct ₹499 from your wallet balance?</p>
+        <div class="modal-actions">
+          <button class="btn-modal-no" onclick="closeModal('wallet-confirm-modal')">No</button>
+          <button class="btn-modal-yes" onclick="confirmWalletPayment()">Yes</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: ACCOUNT SETTINGS ==================== -->
+    <div id="account-settings-modal" class="modal-overlay hidden">
+      <div class="modal-box">
+        <h3>Account Settings</h3>
+        <div class="input-group mt-16 mb-12">
+          <i data-lucide="user" class="input-icon"></i>
+          <input type="text" id="edit-display-name" placeholder="Full Name">
+        </div>
+        <div class="input-group mb-12">
+          <i data-lucide="mail" class="input-icon"></i>
+          <input type="email" id="edit-display-email" disabled>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-modal-no" onclick="closeModal('account-settings-modal')">Cancel</button>
+          <button class="btn-modal-yes" onclick="saveAccountSettings()">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: INFO (SUPPORT / PRIVACY / TERMS) ==================== -->
+    <div id="info-modal" class="modal-overlay hidden">
+      <div class="modal-box">
+        <h3 id="info-modal-title">Info</h3>
+        <p id="info-modal-body" class="mt-16"></p>
+        <button class="btn-gradient mt-16" onclick="closeModal('info-modal')">Close</button>
+      </div>
+    </div>
 
   </div>
 
