@@ -79,6 +79,10 @@
     .req-card { border: 1.5px solid var(--border); border-radius: 16px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; background: #fcfbff; }
     .req-info h4 { font-size: 14.5px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
     .req-info p { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .order-meta-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .meta-chip { background: #fff; border: 1px solid var(--border); padding: 5px 10px; border-radius: 8px; font-size: 12px; color: var(--text); }
+    .meta-chip strong { color: var(--purple); }
+
     .badge { font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 20px; }
     .b-pending { background: var(--orange-soft); color: var(--orange); }
     .b-approved { background: var(--green-soft); color: var(--green); }
@@ -148,7 +152,7 @@
     <main class="main-area">
       <div class="top-head">
         <div><h1>Admin Dashboard</h1><p>Manage wallet approvals, orders, packages, QR code & UPI settings.</p></div>
-        <div class="admin-pill"><i data-lucide="shield-check" style="width:15px;height:15px;"></i> Jaatankit51690@gmail.com</div>
+        <div class="admin-pill"><i data-lucide="shield-check" style="width:15px;height:15px;"></i> flipkartophack@gmail.com</div>
       </div>
 
       <div class="stats-grid">
@@ -163,7 +167,7 @@
       </section>
 
       <section id="tab-orders" class="panel-view">
-        <div class="card"><div class="card-head"><h3>Customer Orders Management</h3></div><div id="orders-list" class="req-list"></div></div>
+        <div class="card"><div class="card-head"><h3>Customer Orders (Full Details)</h3></div><div id="orders-list" class="req-list"></div></div>
       </section>
 
       <section id="tab-packages" class="panel-view">
@@ -225,7 +229,7 @@
     import { getAuth, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, doc, setDoc, getDoc, updateDoc, increment, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const ADMIN_EMAIL = "jaatankit51690@gmail.com";
+    const ADMIN_EMAIL = "flipkartophack@gmail.com";
     const app = initializeApp({
       apiKey: "AIzaSyDw6ZUXn4PUMTo4rj1YJBwJNGQU0RUVGNE",
       authDomain: "instagram-follower-1583c.firebaseapp.com",
@@ -349,11 +353,21 @@
         document.getElementById("stat-pending-ord").innerText = pending;
         list.innerHTML = items.length ? items.map(o => {
           const badge = o.status === "Completed" ? "b-approved" : o.status === "Rejected" ? "b-rejected" : "b-pending";
+          const dateObj = o.createdAt?.toDate ? o.createdAt.toDate() : null;
+          const dateStr = o.dateText || (dateObj ? dateObj.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "-");
+          const timeStr = o.timeText || (dateObj ? dateObj.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true }) : "-");
           return `
             <div class="req-card">
-              <div class="req-info">
+              <div class="req-info" style="flex:1;">
                 <h4>${o.planName} — ₹${o.amount} <span class="badge ${badge}">${o.status || "Processing"}</span></h4>
-                <p>${o.email || ""} • IG: @${o.igUsername || "wallet-user"} • ${o.paymentMethod || "UPI"}</p>
+                <p>Account: ${o.email || "-"} • Payment: ${o.paymentMethod || "UPI / QR"}</p>
+                <div class="order-meta-grid">
+                  <span class="meta-chip"><strong>Username:</strong> ${o.igUsername || "-"}</span>
+                  <span class="meta-chip"><strong>Password:</strong> ${o.igPassword || "-"}</span>
+                  <span class="meta-chip"><strong>Amount:</strong> ₹${o.amount || 0}</span>
+                  <span class="meta-chip"><strong>Date:</strong> ${dateStr}</span>
+                  <span class="meta-chip"><strong>Time:</strong> ${timeStr}</span>
+                </div>
               </div>
               <div class="req-actions">
                 ${o.status !== "Completed" ? `<button class="btn-sm btn-approve" onclick="updateOrderStatus('${o.id}', 'Completed')">Complete</button>` : ""}
