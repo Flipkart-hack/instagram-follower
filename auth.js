@@ -10,6 +10,21 @@ import {
   updateProfile,
   sendPasswordResetEmail
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+  getFirestore,
+  doc,
+  setDoc,
+  getDoc,
+  updateDoc,
+  increment,
+  collection,
+  addDoc,
+  query,
+  where,
+  orderBy,
+  onSnapshot,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDw6ZUXn4PUMTo4rj1YJBwJNGQU0RUVGNE",
@@ -25,7 +40,15 @@ const PAYEE_NAME = "Instagram Growth";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+const db = getFirestore(app);
 const googleProvider = new GoogleAuthProvider();
+
+let currentUser = null;
+let currentWalletBalance = 0;
+let selectedPackage = null;
+let unsubUser = null;
+let unsubTxns = null;
+let unsubOrders = null;
 
 if (window.lucide) lucide.createIcons();
 
@@ -49,11 +72,24 @@ window.showToast = function (message, type = "info") {
   window._toastTimer = setTimeout(() => { toast.style.opacity = "0"; }, 2800);
 };
 
-onAuthStateChanged(auth, (user) => {
+function updateBalanceUI(amount) {
+  currentWalletBalance = Number(amount) || 0;
+  const homeBal = document.getElementById("home-wallet-balance");
+  const mainBal = document.getElementById("wallet-main-balance");
+  if (homeBal) homeBal.innerText = `₹${currentWalletBalance}`;
+  if (mainBal) mainBal.innerText = `₹${currentWalletBalance}`;
+}
+
+onAuthStateChanged(auth, async (user) => {
   const authScreen = document.getElementById("auth-screen");
   const mainApp = document.getElementById("main-app");
 
+  if (unsubUser) unsubUser();
+  if (unsubTxns) unsubTxns();
+  if (unsubOrders) unsubOrders();
+
   if (user) {
+    currentUser = user;
     authScreen.classList.remove("active");
     mainApp.classList.remove("hidden");
 
@@ -63,9 +99,6 @@ onAuthStateChanged(auth, (user) => {
 
     const headerAvatar = document.getElementById("header-avatar");
     const settingsAvatar = document.getElementById("settings-avatar");
-    const displayNameEl = document.getElementById("user-display-name");
-    const displayEmailEl = document.getElementById("user-display-email");
-
     if (user.photoURL) {
       const imgTag = `<img src="${user.photoURL}" alt="Profile" style="width:100%;height:100%;object-fit:cover;">`;
       if (headerAvatar) headerAvatar.innerHTML = imgTag;
@@ -74,14 +107,116 @@ onAuthStateChanged(auth, (user) => {
       if (headerAvatar) headerAvatar.innerText = initial;
       if (settingsAvatar) settingsAvatar.innerText = initial;
     }
-    if (displayNameEl) displayNameEl.innerText = name;
-    if (displayEmailEl) displayEmailEl.innerText = email;
+    document.getElementById("user-display-name").innerText = name;
+    document.getElementById("user-display-email").innerText = email;
+
+    // Ensure user doc exists in Firestore with walletBalance: 0
+    const userRef = doc(db, "users", user.uid);
+    const snap = await getDoc(userRef);
+    if (!snap.exists()) {
+      await setDoc(userRef, {
+        uid: user.uid,
+        name: name,
+        email: email,
+        walletBalance: 0,
+        createdAt: serverTimestamp()
+      });
+    }
+
+    // Real-time wallet balance listener
+    unsubUser = onSnapshot(userRef, (d) => {
+      if (d.exists()) updateBalanceUI(d.data().walletBalance || 0);
+    });
+
+    // Real-time wallet transactions listener
+    const txnQ = query(collection(db, "wallet_requests"), where("uid", "==", user.uid));
+    unsubTxns = onSnapshot(txnQ, (snapshot) => {
+      const list = document.getElementById("wallet-txn-list");
+      if (snapshot.empty) {
+        list.innerHTML = `<div class="empty-state">No transactions yet.</div>`;
+        return;
+      }
+      const items = [];
+      snapshot.forEach(docSnap => items.push(docSnap.data()));
+      items.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+
+      list.innerHTML = items.map(t => {
+        const isApproved = t.status === "Approved";
+        const isDebit = t.type === "debit";
+        const badgeClass = isApproved ? "badge-green" : "badge-orange";
+        const amtClass = isDebit ? "text-red" : isApproved ? "text-green" : "text-orange";
+        const sign = isDebit ? "-" : "+";
+        return `
+          <div class="txn-item">
+            <div class="txn-icon ${isDebit ? 'bg-purple-soft' : 'bg-green-soft'}">
+              <i data-lucide="${isDebit ? 'send' : 'arrow-up-circle'}"></i>
+            </div>
+            <div class="txn-info">
+              <h4>${t.title || (isDebit ? "Order Payment" : "Add Money")}</h4>
+              <small>${t.dateText || "Recent"}</small>
+            </div>
+            <div style="text-align:right">
+              <span class="txn-amt ${amtClass}">${sign}₹${t.amount}</span>
+              <span class="${badgeClass}">${t.status || "Processing"}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+      lucide.createIcons();
+    });
+
+    // Real-time orders listener
+    const orderQ = query(collection(db, "orders"), where("uid", "==", user.uid));
+    unsubOrders = onSnapshot(orderQ, (snapshot) => {
+      const list = document.getElementById("order-list-container");
+      const totalEl = document.getElementById("total-orders-count");
+      const compEl = document.getElementById("completed-orders-count");
+      if (snapshot.empty) {
+        list.innerHTML = `<div class="empty-state">No orders yet.</div>`;
+        if (totalEl) totalEl.innerText = "0";
+        if (compEl) compEl.innerText = "0";
+        return;
+      }
+      const orders = [];
+      let completedCount = 0;
+      snapshot.forEach(docSnap => {
+        const d = docSnap.data();
+        if (d.status === "Completed") completedCount++;
+        orders.push(d);
+      });
+      orders.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+      if (totalEl) totalEl.innerText = orders.length;
+      if (compEl) compEl.innerText = completedCount;
+
+      list.innerHTML = orders.map(o => `
+        <div class="order-item">
+          <div class="order-icon bg-purple-soft"><i data-lucide="shopping-bag"></i></div>
+          <div class="order-info">
+            <h4>${o.planName}</h4>
+            <span class="order-price">₹${o.amount}</span>
+            <p>${o.paymentMethod || "UPI"} • ${o.dateText || ""}</p>
+          </div>
+          <div class="order-status">
+            <span class="${o.status === 'Completed' ? 'badge-green' : 'badge-orange'}">${o.status || "Processing"}</span>
+          </div>
+        </div>
+      `).join("");
+      lucide.createIcons();
+    });
+
+    // Load notification preference
+    const savedNotif = localStorage.getItem("ig_notif_enabled");
+    if (savedNotif !== null) {
+      document.getElementById("notif-toggle").checked = savedNotif === "true";
+    }
   } else {
+    currentUser = null;
     mainApp.classList.add("hidden");
     authScreen.classList.add("active");
   }
 });
 
+// ==================== AUTH HELPERS ====================
 window.switchAuthTab = function (tab) {
   const loginTab = document.getElementById("tab-login");
   const signupTab = document.getElementById("tab-signup");
@@ -90,108 +225,77 @@ window.switchAuthTab = function (tab) {
   const footer = document.getElementById("auth-switch-footer");
 
   if (tab === "login") {
-    loginTab.classList.add("active");
-    signupTab.classList.remove("active");
-    loginForm.classList.add("active");
-    signupForm.classList.remove("active");
+    loginTab.classList.add("active"); signupTab.classList.remove("active");
+    loginForm.classList.add("active"); signupForm.classList.remove("active");
     footer.innerHTML = `Don't have an account? <span class="text-purple" onclick="switchAuthTab('signup')">Sign Up</span>`;
   } else {
-    signupTab.classList.add("active");
-    loginTab.classList.remove("active");
-    signupForm.classList.add("active");
-    loginForm.classList.remove("active");
+    signupTab.classList.add("active"); loginTab.classList.remove("active");
+    signupForm.classList.add("active"); loginForm.classList.remove("active");
     footer.innerHTML = `Already have an account? <span class="text-purple" onclick="switchAuthTab('login')">Login</span>`;
   }
 };
 
 window.togglePassword = function (inputId, iconEl) {
   const input = document.getElementById(inputId);
-  if (input.type === "password") {
-    input.type = "text";
-    iconEl.setAttribute("data-lucide", "eye");
-  } else {
-    input.type = "password";
-    iconEl.setAttribute("data-lucide", "eye-off");
-  }
+  input.type = input.type === "password" ? "text" : "password";
+  iconEl.setAttribute("data-lucide", input.type === "password" ? "eye-off" : "eye");
   lucide.createIcons();
 };
 
 window.handleEmailLogin = async function (e) {
   e.preventDefault();
-  const email = document.getElementById("login-email").value.trim();
-  const password = document.getElementById("login-password").value;
   try {
-    await signInWithEmailAndPassword(auth, email, password);
+    await signInWithEmailAndPassword(auth, document.getElementById("login-email").value.trim(), document.getElementById("login-password").value);
     showToast("Login successful!", "success");
-  } catch (err) {
-    showToast(err.message.replace("Firebase: ", ""), "error");
-  }
+  } catch (err) { showToast(err.message.replace("Firebase: ", ""), "error"); }
 };
 
 window.handleEmailSignup = async function (e) {
   e.preventDefault();
   const name = document.getElementById("signup-name").value.trim();
-  const email = document.getElementById("signup-email").value.trim();
-  const password = document.getElementById("signup-password").value;
   try {
-    const cred = await createUserWithEmailAndPassword(auth, email, password);
+    const cred = await createUserWithEmailAndPassword(auth, document.getElementById("signup-email").value.trim(), document.getElementById("signup-password").value);
     if (name) await updateProfile(cred.user, { displayName: name });
     showToast("Account created!", "success");
-  } catch (err) {
-    showToast(err.message.replace("Firebase: ", ""), "error");
-  }
+  } catch (err) { showToast(err.message.replace("Firebase: ", ""), "error"); }
 };
 
 window.handleGoogleLogin = async function () {
   try {
     await signInWithPopup(auth, googleProvider);
     showToast("Google login successful!", "success");
-  } catch (err) {
-    showToast(err.message.replace("Firebase: ", ""), "error");
-  }
+  } catch (err) { showToast(err.message.replace("Firebase: ", ""), "error"); }
 };
 
 window.handleForgotPassword = async function (e) {
-  e.preventDefault();
+  if (e) e.preventDefault();
   const email = document.getElementById("login-email").value.trim();
-  if (!email) {
-    showToast("Please enter your email address first.", "error");
-    return;
-  }
+  if (!email) { showToast("Please enter your email address first.", "error"); return; }
   try {
     await sendPasswordResetEmail(auth, email);
     showToast("Password reset link sent to your email.", "success");
-  } catch (err) {
-    showToast(err.message.replace("Firebase: ", ""), "error");
-  }
+  } catch (err) { showToast(err.message.replace("Firebase: ", ""), "error"); }
 };
 
 window.handleLogout = async function () {
-  try {
-    await signOut(auth);
-    showToast("Logged out successfully.", "info");
-  } catch (err) {
-    showToast(err.message, "error");
-  }
+  await signOut(auth);
+  showToast("Logged out successfully.", "info");
 };
 
+// ==================== NAVIGATION ====================
 window.switchNav = function (viewName, btn) {
   document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active"));
   const target = document.getElementById("view-" + viewName);
   if (target) target.classList.add("active");
-
   document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
   if (btn) btn.classList.add("active");
   window.scrollTo(0, 0);
 };
 
-// All 6 Services Data
+// ==================== SERVICES DATA ====================
 const serviceData = {
   followers: {
-    title: "Buy Followers",
-    heading: "Buy Instagram Followers",
-    sub: "Real • Active • Instant Delivery",
-    icon: "users",
+    title: "Buy Followers", heading: "Buy Instagram Followers", sub: "Real • Active • Instant Delivery", icon: "users",
     packages: [
       { qty: "500 Followers", desc: "Best for Beginners", price: "₹499", old: "₹999", amount: 499 },
       { qty: "1K Followers", desc: "Grow Your Profile", price: "₹999", old: "₹1,999", amount: 999 },
@@ -202,10 +306,7 @@ const serviceData = {
     ]
   },
   likes: {
-    title: "Buy Likes",
-    heading: "Buy Instagram Likes",
-    sub: "Get More Likes, Grow Faster",
-    icon: "heart",
+    title: "Buy Likes", heading: "Buy Instagram Likes", sub: "Get More Likes, Grow Faster", icon: "heart",
     packages: [
       { qty: "100 Likes", desc: "Instant Likes", price: "₹199", old: "₹399", amount: 199 },
       { qty: "500 Likes", desc: "Popular Choice", price: "₹499", old: "₹999", amount: 499, popular: true },
@@ -215,10 +316,7 @@ const serviceData = {
     ]
   },
   comments: {
-    title: "Buy Comments",
-    heading: "Buy Instagram Comments",
-    sub: "Make Your Post More Engaging",
-    icon: "message-circle",
+    title: "Buy Comments", heading: "Buy Instagram Comments", sub: "Make Your Post More Engaging", icon: "message-circle",
     packages: [
       { qty: "10 Comments", desc: "Real Comments", price: "₹99", old: "₹199", amount: 99 },
       { qty: "50 Comments", desc: "Popular Choice", price: "₹299", old: "₹599", amount: 299, popular: true },
@@ -227,10 +325,7 @@ const serviceData = {
     ]
   },
   views: {
-    title: "Buy Views",
-    heading: "Buy Instagram Views",
-    sub: "Fast & Organic Video Views",
-    icon: "eye",
+    title: "Buy Views", heading: "Buy Instagram Views", sub: "Fast & Organic Video Views", icon: "eye",
     packages: [
       { qty: "1K Views", desc: "Instant Start", price: "₹199", old: "₹399", amount: 199 },
       { qty: "10K Views", desc: "Popular Choice", price: "₹799", old: "₹1,499", amount: 799, popular: true },
@@ -238,10 +333,7 @@ const serviceData = {
     ]
   },
   reels: {
-    title: "Buy Reels Views",
-    heading: "Buy Instagram Reels Views",
-    sub: "Reach Explore Page Fast",
-    icon: "play-circle",
+    title: "Buy Reels Views", heading: "Buy Instagram Reels Views", sub: "Reach Explore Page Fast", icon: "play-circle",
     packages: [
       { qty: "5K Reels Views", desc: "Quick Boost", price: "₹299", old: "₹599", amount: 299 },
       { qty: "25K Reels Views", desc: "Popular Choice", price: "₹999", old: "₹1,999", amount: 999, popular: true },
@@ -249,10 +341,7 @@ const serviceData = {
     ]
   },
   shares: {
-    title: "Buy Shares",
-    heading: "Buy Instagram Shares",
-    sub: "Increase Post Reach Organically",
-    icon: "share-2",
+    title: "Buy Shares", heading: "Buy Instagram Shares", sub: "Increase Post Reach Organically", icon: "share-2",
     packages: [
       { qty: "100 Shares", desc: "Quick Boost", price: "₹199", old: "₹399", amount: 199 },
       { qty: "500 Shares", desc: "Popular Choice", price: "₹599", old: "₹1,199", amount: 599, popular: true },
@@ -260,8 +349,6 @@ const serviceData = {
     ]
   }
 };
-
-let selectedPackage = null;
 
 window.openService = function (key) {
   const data = serviceData[key] || serviceData.followers;
@@ -276,9 +363,8 @@ window.openService = function (key) {
   selectedPackage = data.packages.find(p => p.popular) || data.packages[0];
 
   data.packages.forEach((pkg) => {
-    const isSel = pkg === selectedPackage;
     const card = document.createElement("div");
-    card.className = "pkg-card" + (isSel ? " selected" : "");
+    card.className = "pkg-card" + (pkg === selectedPackage ? " selected" : "");
     card.onclick = () => {
       document.querySelectorAll(".pkg-card").forEach(c => c.classList.remove("selected"));
       card.classList.add("selected");
@@ -288,10 +374,7 @@ window.openService = function (key) {
       ${pkg.popular ? `<span class="popular-tag">Most Popular</span>` : ""}
       <div class="pkg-left">
         <div class="pkg-icon"><i data-lucide="${data.icon}"></i></div>
-        <div>
-          <div class="pkg-title">${pkg.qty}</div>
-          <div class="pkg-sub">${pkg.desc}</div>
-        </div>
+        <div><div class="pkg-title">${pkg.qty}</div><div class="pkg-sub">${pkg.desc}</div></div>
       </div>
       <div class="pkg-right">
         <div><span class="pkg-old">${pkg.old}</span><span class="pkg-price">${pkg.price}</span></div>
@@ -305,68 +388,223 @@ window.openService = function (key) {
   lucide.createIcons();
 };
 
-// Proceed to Pay -> Open Checkout Page with Dynamic Price & UPI Links
+// ==================== CHECKOUT: WALLET VS QR ====================
 window.proceedOrder = function () {
   if (!selectedPackage) return;
-
   const amt = selectedPackage.amount;
-  const planName = selectedPackage.qty;
 
-  document.getElementById("checkout-plan-name").innerText = planName;
+  // Agar wallet balance enough hai -> QR page mat kholo, English confirmation modal dikhao
+  if (currentWalletBalance >= amt) {
+    document.getElementById("wallet-confirm-text").innerText =
+      `Your wallet balance is ₹${currentWalletBalance}. Do you want to deduct ₹${amt} from your wallet for ${selectedPackage.qty}?`;
+    document.getElementById("wallet-confirm-modal").classList.remove("hidden");
+    lucide.createIcons();
+    return;
+  }
+
+  // Warna normal QR & UPI checkout page kholo
+  document.getElementById("checkout-plan-name").innerText = selectedPackage.qty;
   document.getElementById("checkout-plan-price-badge").innerText = `₹${amt}`;
   document.getElementById("checkout-pay-amount").innerText = `₹${amt}`;
 
-  // Dynamic UPI Deep Links with exact plan amount
-  const baseParams = `pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(PAYEE_NAME)}&am=${amt}&cu=INR&tn=${encodeURIComponent(planName)}`;
-  const upiUrl = `upi://pay?${baseParams}`;
-
-  document.getElementById("link-navi").href = upiUrl;
-  document.getElementById("link-gpay").href = upiUrl;
-  document.getElementById("link-paytm").href = upiUrl;
-  document.getElementById("link-phonepe").href = upiUrl;
+  const upiUrl = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(PAYEE_NAME)}&am=${amt}&cu=INR&tn=${encodeURIComponent(selectedPackage.qty)}`;
+  ["link-navi", "link-gpay", "link-paytm", "link-phonepe"].forEach(id => {
+    document.getElementById(id).href = upiUrl;
+  });
 
   switchNav("checkout", null);
   lucide.createIcons();
 };
 
-// Copy UPI ID
-window.copyUpiId = function () {
-  navigator.clipboard.writeText(UPI_ID).then(() => {
-    showToast("UPI ID copied: " + UPI_ID, "success");
-  }).catch(() => {
-    showToast("UPI ID: " + UPI_ID, "info");
+window.confirmWalletPayment = async function () {
+  if (!currentUser || !selectedPackage) return;
+  const amt = selectedPackage.amount;
+  closeModal("wallet-confirm-modal");
+
+  try {
+    const userRef = doc(db, "users", currentUser.uid);
+    await updateDoc(userRef, { walletBalance: increment(-amt) });
+
+    const now = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+    await addDoc(collection(db, "orders"), {
+      uid: currentUser.uid,
+      email: currentUser.email,
+      planName: selectedPackage.qty,
+      amount: amt,
+      paymentMethod: "Wallet Balance",
+      status: "Processing",
+      dateText: now,
+      createdAt: serverTimestamp()
+    });
+
+    await addDoc(collection(db, "wallet_requests"), {
+      uid: currentUser.uid,
+      title: selectedPackage.qty,
+      amount: amt,
+      type: "debit",
+      status: "Approved",
+      dateText: now,
+      createdAt: serverTimestamp()
+    });
+
+    showToast(`₹${amt} deducted from wallet! Order placed.`, "success");
+    switchNav("orders", document.querySelectorAll(".nav-item")[1]);
+  } catch (err) {
+    showToast("Payment failed: " + err.message, "error");
+  }
+};
+
+// ==================== ADD MONEY TO WALLET (QR + ADMIN APPROVAL) ====================
+window.openAddMoney = function () {
+  document.getElementById("wallet-add-amount").value = "";
+  updateAddMoneyAmount(0);
+  switchNav("add-money", null);
+  lucide.createIcons();
+};
+
+window.updateAddMoneyAmount = function (val) {
+  const amt = Number(val) > 0 ? Number(val) : 0;
+  document.getElementById("add-money-display").innerText = `₹${amt}`;
+  const upiUrl = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(PAYEE_NAME)}&am=${amt}&cu=INR&tn=Wallet+TopUp`;
+  ["wallet-link-navi", "wallet-link-gpay", "wallet-link-paytm", "wallet-link-phonepe"].forEach(id => {
+    document.getElementById(id).href = upiUrl;
   });
 };
 
-// Preview Screenshot on Upload
-window.handleScreenshotSelect = function (event) {
+window.submitWalletDeposit = async function () {
+  if (!currentUser) return;
+  const amt = Number(document.getElementById("wallet-add-amount").value);
+  const ssFile = document.getElementById("wallet-ss-input").files[0];
+
+  if (!amt || amt <= 0) {
+    showToast("Please enter a valid amount to add.", "error");
+    return;
+  }
+  if (!ssFile) {
+    showToast("Please upload payment screenshot.", "error");
+    return;
+  }
+
+  try {
+    const now = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+    await addDoc(collection(db, "wallet_requests"), {
+      uid: currentUser.uid,
+      email: currentUser.email,
+      title: "Add Money to Wallet",
+      amount: amt,
+      type: "credit",
+      status: "Processing",
+      screenshotName: ssFile.name,
+      dateText: now,
+      createdAt: serverTimestamp()
+    });
+
+    showToast("Request submitted! Processing until admin approves.", "success");
+    switchNav("wallet", document.querySelectorAll(".nav-item")[2]);
+  } catch (err) {
+    showToast("Error submitting request: " + err.message, "error");
+  }
+};
+
+// ==================== COMMON UTILS ====================
+window.copyUpiId = function () {
+  navigator.clipboard.writeText(UPI_ID).then(() => {
+    showToast("UPI ID copied: " + UPI_ID, "success");
+  }).catch(() => showToast("UPI ID: " + UPI_ID, "info"));
+};
+
+window.copyReferralLink = function () {
+  navigator.clipboard.writeText(window.location.href).then(() => {
+    showToast("Referral link copied!", "success");
+  }).catch(() => showToast("Link copied!", "info"));
+};
+
+window.handleScreenshotSelect = function (event, nameId, wrapId, imgId) {
   const file = event.target.files[0];
   if (!file) return;
-
-  document.getElementById("upload-file-name").innerText = file.name;
+  document.getElementById(nameId).innerText = file.name;
   const reader = new FileReader();
   reader.onload = function (e) {
-    document.getElementById("ss-preview-img").src = e.target.result;
-    document.getElementById("ss-preview-wrap").classList.remove("hidden");
+    document.getElementById(imgId).src = e.target.result;
+    document.getElementById(wrapId).classList.remove("hidden");
   };
   reader.readAsDataURL(file);
 };
 
-// Submit Order Validation
-window.submitPaymentOrder = function () {
+window.submitPaymentOrder = async function () {
+  if (!currentUser || !selectedPackage) return;
   const username = document.getElementById("ig-username").value.trim();
   const password = document.getElementById("ig-password").value.trim();
   const ssFile = document.getElementById("payment-ss-input").files[0];
 
-  if (!username || !password) {
-    showToast("Please enter Instagram Username and Password.", "error");
-    return;
-  }
-  if (!ssFile) {
-    showToast("Please upload your payment screenshot.", "error");
-    return;
-  }
+  if (!username || !password) { showToast("Please enter Instagram Username and Password.", "error"); return; }
+  if (!ssFile) { showToast("Please upload your payment screenshot.", "error"); return; }
 
-  showToast(`Order submitted for ${selectedPackage.qty}!`, "success");
-  switchNav("orders", document.querySelectorAll(".nav-item")[1]);
+  try {
+    const now = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+    await addDoc(collection(db, "orders"), {
+      uid: currentUser.uid,
+      email: currentUser.email,
+      igUsername: username,
+      planName: selectedPackage.qty,
+      amount: selectedPackage.amount,
+      paymentMethod: "UPI / QR",
+      screenshotName: ssFile.name,
+      status: "Processing",
+      dateText: now,
+      createdAt: serverTimestamp()
+    });
+    showToast(`Order submitted for ${selectedPackage.qty}!`, "success");
+    switchNav("orders", document.querySelectorAll(".nav-item")[1]);
+  } catch (err) {
+    showToast("Error submitting order: " + err.message, "error");
+  }
+};
+
+// ==================== WORKING SETTINGS ====================
+window.closeModal = function (id) {
+  document.getElementById(id).classList.add("hidden");
+};
+
+window.openAccountSettingsModal = function () {
+  if (!currentUser) return;
+  document.getElementById("edit-display-name").value = currentUser.displayName || "";
+  document.getElementById("edit-display-email").value = currentUser.email || "";
+  document.getElementById("account-settings-modal").classList.remove("hidden");
+  lucide.createIcons();
+};
+
+window.saveAccountSettings = async function () {
+  const newName = document.getElementById("edit-display-name").value.trim();
+  if (!newName) { showToast("Name cannot be empty.", "error"); return; }
+  try {
+    await updateProfile(currentUser, { displayName: newName });
+    await updateDoc(doc(db, "users", currentUser.uid), { name: newName });
+    document.getElementById("user-display-name").innerText = newName;
+    closeModal("account-settings-modal");
+    showToast("Profile updated successfully!", "success");
+  } catch (err) {
+    showToast("Update failed: " + err.message, "error");
+  }
+};
+
+window.handleChangePasswordFromSettings = async function () {
+  if (!currentUser?.email) return;
+  try {
+    await sendPasswordResetEmail(auth, currentUser.email);
+    showToast("Password reset link sent to " + currentUser.email, "success");
+  } catch (err) {
+    showToast(err.message.replace("Firebase: ", ""), "error");
+  }
+};
+
+window.toggleNotifications = function (enabled) {
+  localStorage.setItem("ig_notif_enabled", enabled ? "true" : "false");
+  showToast(enabled ? "Notifications turned ON" : "Notifications turned OFF", "info");
+};
+
+window.openInfoModal = function (title, body) {
+  document.getElementById("info-modal-title").innerText = title;
+  document.getElementById("info-modal-body").innerText = body;
+  document.getElementById("info-modal").classList.remove("hidden");
 };
