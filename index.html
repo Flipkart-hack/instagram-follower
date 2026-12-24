@@ -7,7 +7,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <!-- Lucide Vector Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -15,7 +14,7 @@
 
   <div class="app-wrapper">
 
-    <!-- ==================== AUTH SCREEN (LOGIN / SIGN UP) ==================== -->
+    <!-- ==================== AUTH SCREEN ==================== -->
     <section id="auth-screen" class="screen active">
       <div class="auth-header-bg">
         <div class="logo-box">
@@ -34,7 +33,6 @@
           <button id="tab-signup" class="auth-tab" onclick="switchAuthTab('signup')">Sign Up</button>
         </div>
 
-        <!-- Login Form -->
         <form id="login-form" class="auth-form active" onsubmit="handleEmailLogin(event)">
           <div class="input-group">
             <i data-lucide="mail" class="input-icon"></i>
@@ -58,7 +56,6 @@
           </button>
         </form>
 
-        <!-- Sign Up Form -->
         <form id="signup-form" class="auth-form" onsubmit="handleEmailSignup(event)">
           <div class="input-group">
             <i data-lucide="user" class="input-icon"></i>
@@ -87,7 +84,6 @@
 
         <div class="divider"><span>or continue with</span></div>
 
-        <!-- Only Google Login Button -->
         <button class="btn-google" onclick="handleGoogleLogin()">
           <svg width="20" height="20" viewBox="0 0 24 24">
             <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -107,7 +103,6 @@
     <!-- ==================== MAIN APP ==================== -->
     <main id="main-app" class="hidden">
 
-      <!-- Top Header -->
       <header class="top-bar" id="main-header">
         <div class="top-brand">
           <div class="logo-mini">
@@ -123,7 +118,6 @@
 
       <!-- ========== HOME VIEW ========== -->
       <div id="view-home" class="tab-view active">
-        <!-- Hero Banner -->
         <div class="hero-banner">
           <div class="hero-text">
             <h2>Grow Your<br>Instagram Faster!</h2>
@@ -138,7 +132,6 @@
           </div>
         </div>
 
-        <!-- Wallet Quick Strip -->
         <div class="wallet-strip">
           <div class="wallet-strip-left">
             <div class="wallet-icon-box"><i data-lucide="wallet"></i></div>
@@ -150,7 +143,6 @@
           <button class="btn-purple-sm" onclick="switchNav('wallet', document.querySelectorAll('.nav-item')[2])">Add Money</button>
         </div>
 
-        <!-- Trust Badges -->
         <div class="trust-row">
           <div class="trust-item">
             <i data-lucide="users"></i>
@@ -174,57 +166,50 @@
           </div>
         </div>
 
-        <!-- Services Section -->
         <div class="section-head">
           <h3>Our Services</h3>
           <span class="view-all-link" onclick="openService('followers')">View All <i data-lucide="arrow-right"></i></span>
         </div>
 
+        <!-- ₹0 hata diya gaya hai sabhi 6 cards se -->
         <div class="services-grid">
           <div class="service-card" onclick="openService('followers')">
             <div class="svc-icon bg-purple-soft"><i data-lucide="users"></i></div>
             <h4>Followers</h4>
-            <span class="svc-price">₹0</span>
             <button class="btn-svc">Get Now <i data-lucide="arrow-right"></i></button>
           </div>
 
           <div class="service-card" onclick="openService('likes')">
             <div class="svc-icon bg-pink-soft"><i data-lucide="heart"></i></div>
             <h4>Likes</h4>
-            <span class="svc-price">₹0</span>
             <button class="btn-svc btn-svc-pink">Get Now <i data-lucide="arrow-right"></i></button>
           </div>
 
           <div class="service-card" onclick="openService('comments')">
             <div class="svc-icon bg-violet-soft"><i data-lucide="message-circle"></i></div>
             <h4>Comments</h4>
-            <span class="svc-price">₹0</span>
             <button class="btn-svc">Get Now <i data-lucide="arrow-right"></i></button>
           </div>
 
           <div class="service-card" onclick="openService('views')">
             <div class="svc-icon bg-orange-soft"><i data-lucide="eye"></i></div>
             <h4>Views</h4>
-            <span class="svc-price">₹0</span>
             <button class="btn-svc btn-svc-pink">Get Now <i data-lucide="arrow-right"></i></button>
           </div>
 
           <div class="service-card" onclick="openService('reels')">
             <div class="svc-icon bg-purple-soft"><i data-lucide="play-circle"></i></div>
             <h4>Reels Views</h4>
-            <span class="svc-price">₹0</span>
             <button class="btn-svc">Get Now <i data-lucide="arrow-right"></i></button>
           </div>
 
           <div class="service-card" onclick="openService('shares')">
             <div class="svc-icon bg-pink-soft"><i data-lucide="share-2"></i></div>
             <h4>Shares</h4>
-            <span class="svc-price">₹0</span>
             <button class="btn-svc btn-svc-pink">Get Now <i data-lucide="arrow-right"></i></button>
           </div>
         </div>
 
-        <!-- Special Offer Banner -->
         <div class="offer-banner" onclick="openService('followers')">
           <div class="offer-left">
             <div class="offer-gift"><i data-lucide="gift"></i></div>
@@ -260,6 +245,101 @@
         </button>
 
         <p class="safe-note"><i data-lucide="shield-check"></i> 100% Safe & Secure Payment</p>
+      </div>
+
+      <!-- ========== CHECKOUT & PAYMENT VIEW ========== -->
+      <div id="view-checkout" class="tab-view">
+        <div class="subpage-header">
+          <button class="back-btn" onclick="switchNav('service', null)">
+            <i data-lucide="arrow-left"></i>
+          </button>
+          <h3>Complete Payment</h3>
+          <button class="icon-btn-plain"><i data-lucide="shield-check"></i></button>
+        </div>
+
+        <!-- Selected Plan Summary -->
+        <div class="checkout-plan-bar">
+          <div>
+            <span class="checkout-label">Selected Plan</span>
+            <h4 id="checkout-plan-name">500 Followers</h4>
+          </div>
+          <span class="checkout-plan-badge" id="checkout-plan-price-badge">₹499</span>
+        </div>
+
+        <!-- Instagram Account Details Card -->
+        <div class="checkout-card">
+          <h3 class="checkout-card-title">Enter Your Instagram Account Details</h3>
+          <div class="input-group mb-12">
+            <i data-lucide="at-sign" class="input-icon"></i>
+            <input type="text" id="ig-username" placeholder="Enter Instagram Username" required>
+          </div>
+          <div class="input-group">
+            <i data-lucide="lock" class="input-icon"></i>
+            <input type="password" id="ig-password" placeholder="Enter Instagram Password" required>
+            <i data-lucide="eye-off" class="input-icon-right" onclick="togglePassword('ig-password', this)"></i>
+          </div>
+        </div>
+
+        <!-- Payment QR Section -->
+        <div class="checkout-card qr-section">
+          <p class="pay-label">Payable Amount</p>
+          <div class="pay-amount-large" id="checkout-pay-amount">₹499</div>
+
+          <!-- QR Code with Neon Border & Distance -->
+          <div class="qr-neon-frame">
+            <div class="qr-inner-box">
+              <img src="qr-code.jpg" alt="Payment QR Code" class="qr-img">
+            </div>
+          </div>
+
+          <!-- UPI ID Bar with Copy Button -->
+          <div class="upi-copy-bar">
+            <span class="upi-text" id="upi-id-text">hopeful@ptyes</span>
+            <button type="button" class="btn-copy-upi" onclick="copyUpiId()" title="Copy UPI ID">
+              <i data-lucide="copy"></i>
+            </button>
+          </div>
+
+          <p class="upi-apps-heading">Pay directly via UPI App</p>
+
+          <!-- Direct UPI Apps Grid -->
+          <div class="upi-apps-grid">
+            <a id="link-navi" href="#" class="upi-app-btn">
+              <div class="app-icon-circle bg-navi"><i data-lucide="compass"></i></div>
+              <span>Navi</span>
+            </a>
+            <a id="link-gpay" href="#" class="upi-app-btn">
+              <div class="app-icon-circle bg-gpay"><i data-lucide="smartphone"></i></div>
+              <span>Google Pay</span>
+            </a>
+            <a id="link-paytm" href="#" class="upi-app-btn">
+              <div class="app-icon-circle bg-paytm"><i data-lucide="wallet"></i></div>
+              <span>Paytm</span>
+            </a>
+            <a id="link-phonepe" href="#" class="upi-app-btn">
+              <div class="app-icon-circle bg-phonepe"><i data-lucide="zap"></i></div>
+              <span>PhonePe</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Payment Screenshot Upload Section -->
+        <div class="checkout-card">
+          <h3 class="checkout-card-title">Upload Payment Screenshot</h3>
+          <label for="payment-ss-input" class="upload-box" id="upload-box-label">
+            <i data-lucide="upload-cloud" class="upload-icon"></i>
+            <span id="upload-file-name">Tap to upload payment screenshot</span>
+            <small>JPG, PNG or JPEG supported</small>
+            <input type="file" id="payment-ss-input" accept="image/*" hidden onchange="handleScreenshotSelect(event)">
+          </label>
+          <div id="ss-preview-wrap" class="ss-preview-wrap hidden">
+            <img id="ss-preview-img" src="" alt="Screenshot Preview">
+          </div>
+
+          <button type="button" class="btn-gradient mt-16" onclick="submitPaymentOrder()">
+            Submit Order <i data-lucide="check-circle"></i>
+          </button>
+        </div>
       </div>
 
       <!-- ========== ORDERS VIEW ========== -->
@@ -446,7 +526,6 @@
 
   </div>
 
-  <!-- Firebase Auth & App Logic -->
   <script type="module" src="auth.js"></script>
 </body>
 </html>
