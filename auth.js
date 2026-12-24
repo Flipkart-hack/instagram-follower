@@ -74,40 +74,39 @@ window.showToast = function (message, type = "info") {
   window._toastTimer = setTimeout(() => { toast.style.opacity = "0"; }, 2800);
 };
 
-// ==================== DEFAULT SERVICES DATA ====================
+// ==================== UPDATED SERVICES DATA ====================
 const serviceData = {
   followers: {
     title: "Buy Followers", heading: "Buy Instagram Followers", sub: "Real • Active • Instant Delivery", icon: "users",
     packages: [
-      { qty: "500 Followers", desc: "Best for Beginners", price: "₹499", old: "₹999", amount: 499 },
-      { qty: "1K Followers", desc: "Grow Your Profile", price: "₹999", old: "₹1,999", amount: 999 },
-      { qty: "10K Followers", desc: "Boost Your Reach", price: "₹4,999", old: "₹9,999", amount: 4999, popular: true },
-      { qty: "20K Followers", desc: "Go Viral", price: "₹7,999", old: "₹14,999", amount: 7999 },
-      { qty: "50K Followers", desc: "For Influencers", price: "₹14,999", old: "₹24,999", amount: 14999 },
-      { qty: "100K Followers", desc: "Be a Star", price: "₹24,999", old: "₹39,999", amount: 24999 }
+      { qty: "500 Followers", desc: "Best for Beginners", price: "₹49", old: "₹99", amount: 49 },
+      { qty: "1K Followers", desc: "Grow Your Profile", price: "₹99", old: "₹199", amount: 99 },
+      { qty: "10K Followers", desc: "Boost Your Reach", price: "₹399", old: "₹599", amount: 399, popular: true },
+      { qty: "20K Followers", desc: "Go Viral", price: "₹799", old: "₹1999", amount: 799 },
+      { qty: "50K Followers", desc: "For Influencers", price: "₹2499", old: "₹4999", amount: 2499 },
+      { qty: "100K Followers", desc: "Be a Star", price: "₹4499", old: "₹9999", amount: 4499 }
     ]
   },
   likes: {
     title: "Buy Likes", heading: "Buy Instagram Likes", sub: "Get More Likes, Grow Faster", icon: "heart",
     packages: [
-      { qty: "100 Likes", desc: "Instant Likes", price: "₹199", old: "₹399", amount: 199 },
-      { qty: "500 Likes", desc: "Popular Choice", price: "₹499", old: "₹999", amount: 499, popular: true },
-      { qty: "1K Likes", desc: "Best Value", price: "₹999", old: "₹1,999", amount: 999 },
-      { qty: "5K Likes", desc: "For Viral Posts", price: "₹3,999", old: "₹6,999", amount: 3999 },
-      { qty: "10K Likes", desc: "Max Growth", price: "₹6,999", old: "₹11,999", amount: 6999 }
+      { qty: "100 Likes", desc: "Instant Likes", price: "₹79", old: "₹99", amount: 79 },
+      { qty: "500 Likes", desc: "Popular Choice", price: "₹149", old: "₹369", amount: 149, popular: true },
+      { qty: "1K Likes", desc: "Best Value", price: "₹279", old: "₹599", amount: 279 },
+      { qty: "5K Likes", desc: "For Viral Posts", price: "₹399", old: "₹799", amount: 399 },
+      { qty: "10K Likes", desc: "Max Growth", price: "₹899", old: "₹1099", amount: 899 }
     ]
   },
   comments: {
     title: "Buy Comments", heading: "Buy Instagram Comments", sub: "Make Your Post More Engaging", icon: "message-circle",
     packages: [
-      { qty: "10 Comments", desc: "Real Comments", price: "₹99", old: "₹199", amount: 99 },
       { qty: "50 Comments", desc: "Popular Choice", price: "₹299", old: "₹599", amount: 299, popular: true },
-      { qty: "100 Comments", desc: "Boost Engagement", price: "₹499", old: "₹999", amount: 499 },
-      { qty: "500 Comments", desc: "Go Viral", price: "₹1,999", old: "₹3,999", amount: 1999 }
+      { qty: "100 Comments", desc: "Boost Engagement", price: "₹349", old: "₹799", amount: 349 },
+      { qty: "500 Comments", desc: "Go Viral", price: "₹999", old: "₹1999", amount: 999 }
     ]
   },
   views: {
-    title: "Buy Views", heading: "Buy Instagram Views", sub: "Fast & Organic Video Views", icon: "eye",
+    title: "Buy Story Views", heading: "Buy Instagram Story Views", sub: "Fast & Organic Story Views", icon: "eye",
     packages: [
       { qty: "1K Views", desc: "Instant Start", price: "₹199", old: "₹399", amount: 199 },
       { qty: "10K Views", desc: "Popular Choice", price: "₹799", old: "₹1,499", amount: 799, popular: true },
@@ -125,9 +124,9 @@ const serviceData = {
   shares: {
     title: "Buy Shares", heading: "Buy Instagram Shares", sub: "Increase Post Reach Organically", icon: "share-2",
     packages: [
-      { qty: "100 Shares", desc: "Quick Boost", price: "₹199", old: "₹399", amount: 199 },
-      { qty: "500 Shares", desc: "Popular Choice", price: "₹599", old: "₹1,199", amount: 599, popular: true },
-      { qty: "2K Shares", desc: "Max Engagement", price: "₹1,499", old: "₹2,999", amount: 1499 }
+      { qty: "100 Shares", desc: "Quick Boost", price: "₹99", old: "₹299", amount: 99 },
+      { qty: "500 Shares", desc: "Popular Choice", price: "₹299", old: "₹499", amount: 299, popular: true },
+      { qty: "2K Shares", desc: "Max Engagement", price: "₹799", old: "₹1099", amount: 799 }
     ]
   }
 };
